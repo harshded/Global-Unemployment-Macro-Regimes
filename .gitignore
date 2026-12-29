@@ -1,0 +1,26 @@
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Python cache & bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Testing & Jupyter artifacts
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Secrets & environment variables
+.env
+.env.*
+*.pem
+*.key
+
+# OS artifacts
+.DS_Store
+Thumbs.db
+
+# Raw bulk datasets (do not commit Kaggle CSVs)
+data/*.csv
