@@ -1,11 +1,11 @@
 # Global Unemployment & Macroeconomic Regime Analytics (2010–2023)
 
 [![Python](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](https://www.python.org/)
-[![Streamlit App](https://img.shields.io/badge/Streamlit-Interactive%20Dashboard-FF4B4B.svg)](https://%3Cyour-app-name%3E.streamlit.app)
+[![Streamlit App](https://img.shields.io/badge/Streamlit-Interactive%20Dashboard-FF4B4B.svg)](https://global-unemployment-macro-regimes.streamlit.app/)
 [![License: Portfolio](https://img.shields.io/badge/Focus-Macroeconomic%20%26%20Financial%20Analytics-0A66C2.svg)](#)
 
-> **Live Interactive Dashboard (Placeholder):** `https://<your-app-name>.streamlit.app`  
-> **Repository (Placeholder):** `https://github.com/<your-github-username>/global-unemployment-macro-regimes`
+> **Live Interactive Dashboard:** [`https://global-unemployment-macro-regimes.streamlit.app`](https://global-unemployment-macro-regimes.streamlit.app)  
+> **Repository:** [`https://github.com/harshded/Global-Unemployment-Macro-Regimes`](https://github.com/harshded/Global-Unemployment-Macro-Regimes)
 
 A **Macroeconomic & Financial Regime Analytics** portfolio project built for **Business Analyst / Data Analyst** and **Financial Analytics / Quant-adjacent** roles. It combines a reusable Python analytics engine (`src/macro_analytics.py`), a unified end-to-end Jupyter notebook (`global_unemployment_macro_regimes.ipynb`), an interactive 6-tab Streamlit dashboard (`streamlit_app.py`), and an automated unit/sanitization test suite (`tests/test_macro_analytics.py`).
 
