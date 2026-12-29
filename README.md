@@ -11,6 +11,14 @@ A **Macroeconomic & Financial Regime Analytics** portfolio project built for **B
 
 ---
 
+## Executive Impact & Contribution Highlights
+
+- **Consolidated** fragmented exploratory notebooks into a clean, leak-free **33-cell Python pipeline** (`pandas`, `numpy`, `matplotlib`, `seaborn`, `scikit-learn`) with grouped per-country lag engineering and chronological `TimeSeriesSplit` validation.
+- **Audited & Fixed** three critical analytical bugs (country-variable mix-up, overstated correlation prose, and negative-$R^2$ narrative contradiction), demonstrating honest reporting when weak macro lags fail to beat naive baselines.
+- **Engineered** K-Means + PCA macroeconomic regime clustering, a 6-tab **Streamlit Macro Regimes App**, and a **33-test `pytest` suite (33/33 passed)** verifying zero cross-country or target leakage.
+
+---
+
 ## Executive Summary & Analytical Positioning
 
 Macroeconomic decision-making across sovereign markets requires separating **structural labor-market volatility**, **short-horizon forecasting limits**, and **interpretable cyclical regimes**. Across a 10-country panel (`2010–2023`, 50 observations per country, `500 × 7` raw -> `490 × 10` after leak-free per-country `shift(1)` lag engineering), this project demonstrates:
