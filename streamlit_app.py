@@ -55,9 +55,24 @@ def main() -> None:
 
     st.title("Global Unemployment & Macroeconomic Regime Analytics (2010–2023)")
     st.caption(
-        "Macroeconomic & Financial Regime Analytics Showcase — Leak-Free Lagged Time-Series "
+        "Macroeconomic & Financial Regime Analytics — Leak-Free Lagged Time-Series "
         "Modeling, Volatility Ranking, K-Means Regime Discovery, and Ethical Governance"
     )
+
+    with st.expander("Quick Guide: How to Use This App & Key Concepts Explained", expanded=False):
+        st.markdown(
+            """
+            **How to explore this dashboard:**
+            - Use the **left sidebar** to choose a focus country, adjust the lag period, change time-series cross-validation folds, or tune the number of K-Means economic regimes (`k`).
+            - Optionally upload your own 7-column macroeconomic CSV in the sidebar—otherwise the app runs seamlessly on the local Kaggle dataset or a reproducible synthetic fallback.
+
+            **Key concepts in plain English:**
+            - **CV% (Coefficient of Variation):** Volatility relative to the average (`Std Dev ÷ Mean × 100`), allowing fair comparisons across countries with different unemployment levels.
+            - **Leak-Free Lagging:** Shifts each country's indicators separately by date so one country's data never bleeds into another country's rows.
+            - **TimeSeriesSplit & Negative R²:** Always trains on past dates and tests on future dates; a negative `R²` honestly tells us a model underperforms a simple historical average.
+            - **K-Means & PCA:** Groups economic periods into interpretable regimes (*Boom*, *Stable*, *Distress*) and projects 5 indicators onto a 2D map.
+            """
+        )
 
     # --- Sidebar Controls ---
     st.sidebar.header("Configuration & Controls")
@@ -220,6 +235,9 @@ def main() -> None:
     # =========================================================================
     with tab1:
         st.subheader("Executive Analytical Overview")
+        st.caption(
+            "What this view shows: Summarizes the active macroeconomic panel, verified Kaggle benchmark findings, and cross-country indicator averages at a glance."
+        )
 
         raw_dates = pd.to_datetime(df_raw["Date"])
         date_span_label = f"{raw_dates.min():%Y-%m} to {raw_dates.max():%Y-%m}"
@@ -229,10 +247,23 @@ def main() -> None:
             "Dataset Shape (Raw -> Lagged)",
             f"{df_raw.shape[0]} -> {df_lagged.shape[0]} rows",
             delta=f"{df_lagged.shape[0] - df_raw.shape[0]} lag-drop rows",
+            help="First period(s) per country are dropped after lagging so no cross-country data leakage occurs.",
         )
-        col2.metric("Countries Tracked", f"{df_raw['Country'].nunique()}")
-        col3.metric("Observation Horizon", date_span_label)
-        col4.metric("Active Data Mode", data_source.upper())
+        col2.metric(
+            "Countries Tracked",
+            f"{df_raw['Country'].nunique()}",
+            help="Number of distinct sovereign economies included in the active panel.",
+        )
+        col3.metric(
+            "Observation Horizon",
+            date_span_label,
+            help="Chronological date span covered by the active macroeconomic dataset.",
+        )
+        col4.metric(
+            "Active Data Mode",
+            data_source.upper(),
+            help="Shows whether metrics are computed from local Kaggle CSV, an uploaded CSV, or the deterministic synthetic fallback.",
+        )
 
         st.markdown(
             """
@@ -260,6 +291,9 @@ def main() -> None:
     # =========================================================================
     with tab2:
         st.subheader("Comparative Macroeconomic EDA & Volatility Ranking")
+        st.caption(
+            "What this view shows: Tracks unemployment trends, smooths short-term noise with 3-period rolling averages, and ranks countries by relative volatility (CV%) and indicator correlations."
+        )
 
         eda_countries = st.multiselect(
             "Select Countries for Unemployment Trend Comparison",
@@ -379,12 +413,31 @@ def main() -> None:
     # =========================================================================
     with tab3:
         st.subheader("Data Quality, Outliers, Normality & Scaling Diagnostics")
+        st.caption(
+            "What this view shows: Audits missing values, duplicates, statistical outliers (IQR and Z-score), normality (Shapiro-Wilk), and how feature scaling preserves distribution shape."
+        )
 
         q1, q2, q3, q4 = st.columns(4)
-        q1.metric("Total Missing Cells", f"{quality_report['total_missing']}")
-        q2.metric("Missing %", f"{quality_report['missing_pct']:.2f}%")
-        q3.metric("Duplicate Rows", f"{quality_report['duplicate_rows']}")
-        q4.metric("Row-Level |Z| > 3 Outliers", f"{quality_report['zscore_outlier_rows']}")
+        q1.metric(
+            "Total Missing Cells",
+            f"{quality_report['total_missing']}",
+            help="Count of blank or NaN entries across all columns in the active dataset.",
+        )
+        q2.metric(
+            "Missing %",
+            f"{quality_report['missing_pct']:.2f}%",
+            help="Percentage of all dataset cells that are missing.",
+        )
+        q3.metric(
+            "Duplicate Rows",
+            f"{quality_report['duplicate_rows']}",
+            help="Exact duplicate records detected in the dataset (0 indicates clean deduplicated ingestion).",
+        )
+        q4.metric(
+            "Row-Level |Z| > 3 Outliers",
+            f"{quality_report['zscore_outlier_rows']}",
+            help="Rows where at least one macroeconomic indicator sits more than 3 standard deviations from its mean.",
+        )
 
         col_iqr, col_shap = st.columns(2)
         with col_iqr:
@@ -458,6 +511,9 @@ def main() -> None:
     # =========================================================================
     with tab4:
         st.subheader("Time-Series Regression & Honest Out-of-Sample R² Diagnostics")
+        st.caption(
+            "What this view shows: Compares a pooled regression against leak-free per-country TimeSeriesSplit models (Ridge & Random Forest) to test whether 1-step lags beat a simple historical average."
+        )
 
         st.markdown("#### 1. Global Pooled Baseline (Why Cross-Country Pooling Fails)")
         try:
@@ -540,6 +596,9 @@ def main() -> None:
     # =========================================================================
     with tab5:
         st.subheader(f"K-Means Economic Regime Discovery & 2D PCA ({selected_country})")
+        st.caption(
+            "What this view shows: Uses Elbow Inertia and Silhouette scores to choose cluster count, then groups periods into readable macro regimes (Boom, Stable, Distress) mapped onto 2D PCA axes."
+        )
 
         country_subset = df_lagged[df_lagged["Country"] == selected_country].copy()
         max_k_tune = min(8, max(2, len(country_subset) - 1))
@@ -597,9 +656,21 @@ def main() -> None:
                 )
 
                 r1, r2, r3 = st.columns(3)
-                r1.metric("Selected Country", selected_country)
-                r2.metric("Clusters (k)", f"{k_clusters}")
-                r3.metric("Silhouette Score", f"{sil_score:.3f}")
+                r1.metric(
+                    "Selected Country",
+                    selected_country,
+                    help="Economy currently segmented into unsupervised macroeconomic regimes.",
+                )
+                r2.metric(
+                    "Clusters (k)",
+                    f"{k_clusters}",
+                    help="Number of K-Means macro regimes fitted on standardized economic indicators.",
+                )
+                r3.metric(
+                    "Silhouette Score",
+                    f"{sil_score:.3f}",
+                    help="Measures cluster separation from −1 to +1; higher positive scores indicate cleaner, more distinct economic regimes.",
+                )
 
                 col_cent, col_cnt = st.columns([2, 1])
                 with col_cent:
@@ -653,6 +724,9 @@ def main() -> None:
     # =========================================================================
     with tab6:
         st.subheader("Ethical Reflection & Responsible Data Science Audit")
+        st.caption(
+            "What this view shows: Evaluates data privacy, temporal drift, fairness, and explainability across an 8-point responsible analytics checklist."
+        )
 
         st.markdown(
             """
@@ -669,19 +743,44 @@ def main() -> None:
         )
 
         e1, e2, e3, e4 = st.columns(4)
-        e1.metric("Overall Ethical Score", f"{audit_report['overall_ethical_score']:.1f} / 100")
-        e2.metric("Governance Rating", audit_report["ethical_rating"])
-        e3.metric("Privacy Risk Score", f"{audit_report['privacy_risk_score']} / 100")
+        e1.metric(
+            "Overall Ethical Score",
+            f"{audit_report['overall_ethical_score']:.1f} / 100",
+            help="Composite responsible-analytics score combining privacy, fairness, explainability, and compliance checks.",
+        )
+        e2.metric(
+            "Governance Rating",
+            audit_report["ethical_rating"],
+            help="Qualitative governance tier derived from the overall ethical audit score.",
+        )
+        e3.metric(
+            "Privacy Risk Score",
+            f"{audit_report['privacy_risk_score']} / 100",
+            help="Higher score means lower privacy risk (macro-level national aggregates contain zero personal PII).",
+        )
         e4.metric(
             "Compliance Rate",
             f"{audit_report['compliant_count']}/{audit_report['total_items']} "
             f"({audit_report['compliance_rate_pct']:.1f}%)",
+            help="Share of responsible data-science governance criteria satisfied by the pipeline.",
         )
 
         m1, m2, m3 = st.columns(3)
-        m1.metric("Fairness Score", f"{audit_report['fairness_score']} / 100")
-        m2.metric("Explainability Score", f"{audit_report['model_complexity_score']} / 100")
-        m3.metric("Temporal Drift (First vs. Last Third)", f"{audit_report['avg_temporal_change_pct']:.2f}%")
+        m1.metric(
+            "Fairness Score",
+            f"{audit_report['fairness_score']} / 100",
+            help="Assesses balanced country representation and absence of demographic leakage across the macro panel.",
+        )
+        m2.metric(
+            "Explainability Score",
+            f"{audit_report['model_complexity_score']} / 100",
+            help="Rates how transparent and interpretable the analytical models are for policy and management review.",
+        )
+        m3.metric(
+            "Temporal Drift (First vs. Last Third)",
+            f"{audit_report['avg_temporal_change_pct']:.2f}%",
+            help="Average percentage shift in indicator distributions between the earliest and most recent third of the time span.",
+        )
 
         st.markdown("#### Automated Ethical Compliance Checklist")
         compliance_df = pd.DataFrame(
